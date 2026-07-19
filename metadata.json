@@ -1,0 +1,6 @@
+{
+  "name": "A Thousand Little Kisses",
+  "description": "A premium, cinematic, mobile-first romantic interactive website featuring two adorable chibi characters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,802 @@
+<div class="h-screen w-screen flex flex-col items-center justify-between p-3 select-none bg-[#0a0b10] text-slate-100 font-sans relative overflow-hidden transition-colors duration-1000 pb-[safe-area-inset-bottom] pt-[safe-area-inset-top]">
+  
+  <!-- Subtle Ambient Glow Orbs in Background -->
+  <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-pink-500/10 blur-3xl pointer-events-none z-0 animate-pulse-slow"></div>
+  <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-purple-500/10 blur-3xl pointer-events-none z-0 animate-pulse-slow" style="animation-delay: 1.5s;"></div>
+
+  <!-- HEADER DECK -->
+  <header class="w-full max-w-xl flex items-center justify-between z-10 py-1 flex-none">
+    <div class="flex flex-col">
+      <h1 class="text-lg md:text-xl font-extrabold font-display tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300 drop-shadow-sm">
+        A Thousand Little Kisses
+      </h1>
+      <p class="text-[9px] md:text-xs text-slate-400 font-semibold tracking-wide flex items-center gap-1">
+        <span class="inline-block w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+        Interactive Korean Webtoon Love Story
+      </p>
+    </div>
+
+    <!-- Kiss Meter Widget -->
+    <div id="kiss-meter" class="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full backdrop-blur-md shadow-lg">
+      <mat-icon class="text-rose-500 scale-90 animate-bounce">favorite</mat-icon>
+      <span class="font-bold text-xs text-pink-300 font-display tracking-wider">
+        {{ kissCount() }} <span class="text-slate-300 font-medium">Kisses</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- SCENE TIMELINE TRACKER -->
+  <nav id="timeline-navigation" class="w-full max-w-xl flex items-center justify-between gap-1 z-10 px-1 mb-1 flex-none">
+    @for (scene of scenes; track $index) {
+      <button 
+        (click)="goToScene($index)"
+        [class]="'flex-1 h-1.5 rounded-full transition-all duration-500 ' + 
+                 ($index === currentSceneIndex() ? 'bg-gradient-to-r from-pink-500 to-amber-400 scale-y-125 shadow-[0_0_10px_rgba(236,72,153,0.5)]' : 
+                  $index < currentSceneIndex() ? 'bg-pink-500/50' : 'bg-white/10')"
+        [title]="scene.title">
+      </button>
+    }
+  </nav>
+
+  <!-- MAIN STORY STAGE FRAME -->
+  <main 
+    #stageContainer
+    (click)="onStageClick($event)"
+    (keydown.space)="onStageClick(); $event.preventDefault()"
+    (keydown.enter)="onStageClick()"
+    tabindex="0"
+    role="button"
+    aria-label="Interactive Story Stage"
+    (touchstart)="onStageTouchStart($event)"
+    (touchmove)="onStageTouchMove($event)"
+    (touchend)="onStageTouchEnd()"
+    (mousedown)="onStageMouseDown($event)"
+    (mousemove)="onStageMouseMove($event)"
+    (mouseup)="onStageMouseUp()"
+    id="cinema-stage"
+    [class]="'relative flex-1 w-full max-w-lg rounded-[2rem] overflow-hidden border-4 border-slate-900 shadow-2xl z-10 cursor-pointer select-none transition-all duration-1000 outline-none focus-visible:ring-4 focus-visible:ring-pink-500/50 flex flex-col justify-between ' + activeScene().backgroundClass">
+    
+    <!-- Halftone / Manga Grid Pattern Overlay for Comic aesthetic -->
+    <div class="absolute inset-0 bg-[radial-gradient(rgba(0,0,0,0.03)_1px,transparent_1px)] [background-size:12px_12px] pointer-events-none z-10 mix-blend-multiply opacity-50"></div>
+
+    <!-- Active Particle Canvas Layer (GPU-Accelerated) -->
+    <canvas #particleCanvas class="absolute inset-0 pointer-events-none z-20"></canvas>
+
+    <!-- Interactive Gestures Floating Helper Overlay -->
+    <div class="absolute top-3 left-3 z-30 pointer-events-none text-[8px] md:text-[10px] font-semibold text-slate-800 bg-white/90 px-2.5 py-1 rounded-full shadow-md border border-pink-100 flex items-center gap-1">
+      <mat-icon class="scale-75 text-pink-500 animate-bounce">touch_app</mat-icon>
+      <span>Tap: Hearts • Drag: Petals • Hold: Sparks</span>
+    </div>
+
+    <!-- Active Scene Subtitle Tag -->
+    <div class="absolute top-3 right-3 z-30 pointer-events-none text-[8px] md:text-[10px] font-bold tracking-wide text-white bg-pink-500 px-3 py-1 rounded-full shadow-md border border-pink-400/20">
+      Chapter {{ currentSceneIndex() + 1 }}
+    </div>
+
+    <!-- BACKGROUND ENVIRONMENT COMPOSITIONS AND CHARACTERS IN 3D PAGE TURN WRAPPER -->
+    <div class="absolute inset-0 w-full h-full transform-style-3d origin-[left_center]"
+         [class.animate-manga-page-turn]="isTransitioning() && transitionType() === 'page-flip'">
+
+      <!-- Scene 1: The Shy Greeting (Blossom street corner with bench & clouds) -->
+    @if (currentSceneIndex() === 0) {
+      <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-90 z-0">
+        <!-- Fluffy clouds -->
+        <div class="absolute top-12 left-[10%] w-24 h-12 bg-white/60 rounded-full blur-[2px] animate-float"></div>
+        <div class="absolute top-24 right-[15%] w-32 h-14 bg-white/50 rounded-full blur-[2px] animate-float" style="animation-delay: 2.5s;"></div>
+        <!-- Cute hand-drawn style bench outline -->
+        <svg class="absolute bottom-[118px] left-1/2 -translate-x-1/2 w-48 h-16 opacity-30 stroke-pink-700 fill-none" viewBox="0 0 100 40">
+          <rect x="10" y="15" width="80" height="6" rx="2" stroke-width="2" />
+          <line x1="20" y1="21" x2="20" y2="38" stroke-width="2.5" />
+          <line x1="80" y1="21" x2="80" y2="38" stroke-width="2.5" />
+          <line x1="35" y1="21" x2="35" y2="38" stroke-width="1.5" />
+          <line x1="65" y1="21" x2="65" y2="38" stroke-width="1.5" />
+        </svg>
+      </div>
+    }
+
+    <!-- Scene 2: The Warm Return (Rainy street corner wet ground) -->
+    @if (currentSceneIndex() === 1) {
+      <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-90 z-0">
+        <!-- Rainy clouds -->
+        <div class="absolute top-0 inset-x-0 h-20 bg-slate-800/10 blur-sm rounded-b-3xl"></div>
+        <!-- Streetlamp -->
+        <svg class="absolute top-2 right-8 w-24 h-72 opacity-40 stroke-amber-200 fill-none" viewBox="0 0 100 250">
+          <path d="M 10 240 L 10 30 Q 10 10, 40 10 T 60 25" stroke="#334155" stroke-width="4" />
+          <path d="M 60 25 L 60 40" stroke="#334155" stroke-width="2" />
+          <polygon points="50,40 70,40 75,55 45,55" fill="#facc15" stroke="#334155" stroke-width="2" />
+          <path d="M 30 55 L 90 55 L 120 200 L 0 200 Z" fill="url(#lampGlow)" opacity="0.35" />
+          <defs>
+            <linearGradient id="lampGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    }
+
+    <!-- Scene 3: Pure Reassurance (Swaying swings and hanging vines - SWING DATE DECK handles it) -->
+
+    <!-- Scene 4: The Sweet Forehead Kiss (Cozy Bedroom) -->
+    @if (currentSceneIndex() === 3) {
+      <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-90 z-0">
+        <!-- Draped fairy lights inside stage -->
+        <svg class="absolute top-0 inset-x-0 w-full h-24 stroke-amber-300/30 fill-none" stroke-width="1">
+          <path d="M 0 5 Q 100 35, 200 5 T 400 5" />
+          <circle cx="50" cy="18" r="3.5" fill="#fef08a" class="animate-pulse shadow-[0_0_8px_#fef08a]" />
+          <circle cx="150" cy="18" r="3.5" fill="#fef08a" class="animate-pulse shadow-[0_0_8px_#fef08a]" style="animation-delay: 0.4s" />
+          <circle cx="250" cy="12" r="3.5" fill="#fef08a" class="animate-pulse shadow-[0_0_8px_#fef08a]" style="animation-delay: 0.8s" />
+          <circle cx="350" cy="12" r="3.5" fill="#fef08a" class="animate-pulse shadow-[0_0_8px_#fef08a]" style="animation-delay: 1.2s" />
+        </svg>
+        <!-- Night window showing a glowing yellow moon -->
+        <svg class="absolute top-10 right-8 w-16 h-16 opacity-20 stroke-pink-200 fill-none" viewBox="0 0 100 100">
+          <rect x="5" y="5" width="90" height="90" rx="10" stroke-width="2" />
+          <line x1="50" y1="5" x2="50" y2="95" stroke-width="1.5" />
+          <line x1="5" y1="50" x2="95" y2="50" stroke-width="1.5" />
+          <circle cx="30" cy="30" r="8" fill="#facc15" />
+        </svg>
+      </div>
+    }
+
+    <!-- Scene 5: Surprise Cheek Kiss (Cozy Sunlit Wooden Café Table) -->
+    @if (currentSceneIndex() === 4) {
+      <div class="absolute inset-x-0 bottom-0 top-[30%] pointer-events-none overflow-hidden z-0 flex flex-col justify-end">
+        <!-- Warm sun ray beam -->
+        <div class="absolute top-0 right-[-10%] w-36 h-full bg-gradient-to-l from-amber-200/10 to-transparent rotate-[30deg] blur-md"></div>
+        <!-- Cafe wooden table -->
+        <div class="w-full h-32 bg-amber-950/15 border-t border-amber-900/20 relative flex items-center justify-center">
+          <!-- Strawberry Cake on Table -->
+          <svg class="absolute bottom-28 w-20 h-12 opacity-40" viewBox="0 0 80 50">
+            <ellipse cx="40" cy="38" rx="30" ry="8" fill="#fff" />
+            <path d="M 25 30 L 55 26 L 53 14 L 27 18 Z" fill="#fee2e2" />
+            <circle cx="40" cy="15" r="3" fill="#ef4444" />
+          </svg>
+        </div>
+      </div>
+    }
+
+    <!-- Scene 6: The Joyful Run (Blossom Forest Path) -->
+    @if (currentSceneIndex() === 5) {
+      <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-90 z-0">
+        <!-- Side tree silhouettes framing -->
+        <svg class="absolute inset-0 w-full h-full stroke-pink-300/25 fill-none" stroke-width="2">
+          <path d="M 0 350 Q 25 250, -10 150 Q -15 100, 15 50" />
+          <path d="M 12 200 Q 40 180, 50 140" />
+          <path d="M 400 350 Q 375 250, 410 150 Q 415 100, 385 50" />
+          <path d="M 388 200 Q 360 180, 350 140" />
+          <circle cx="25" cy="110" r="5" fill="#fbcfe8" opacity="0.8" />
+          <circle cx="365" cy="110" r="5" fill="#fbcfe8" opacity="0.8" />
+        </svg>
+      </div>
+    }
+
+    <!-- Scene 7: Under the Moonlight (Lakeside Picnic) -->
+    @if (currentSceneIndex() === 6) {
+      <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-90 z-0">
+        <!-- Moon -->
+        <div class="absolute top-12 left-12 w-14 h-14 rounded-full bg-yellow-100 shadow-[0_0_20px_rgba(254,240,138,0.5)]"></div>
+        <!-- Shooting star line -->
+        <div class="absolute top-16 right-16 w-20 h-0.5 bg-gradient-to-r from-white to-transparent rotate-[-35deg] opacity-40"></div>
+        <div class="absolute top-24 left-1/3 w-1.5 h-1.5 bg-white rounded-full animate-ping"></div>
+      </div>
+    }
+
+    <!-- Scene 8: Our Eternal Journey (Lantern street with sky lanterns) -->
+    @if (currentSceneIndex() === 7) {
+      <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-90 z-0">
+        <!-- Soft floating paper lanterns rising up -->
+        <div class="absolute bottom-28 left-[10%] w-8 h-12 bg-amber-400/80 rounded-t shadow-[0_0_12px_#f59e0b] blur-[0.2px] animate-float"></div>
+        <div class="absolute bottom-40 right-[15%] w-10 h-14 bg-orange-400/90 rounded-t shadow-[0_0_15px_#f97316] blur-[0.2px] animate-float" style="animation-delay: 1.5s;"></div>
+        <div class="absolute bottom-52 left-[45%] w-7 h-10 bg-yellow-400/80 rounded-t shadow-[0_0_10px_#fbbf24] blur-[0.5px] animate-float" style="animation-delay: 3s;"></div>
+        
+        <!-- Huge faint glowing heart in sky -->
+        <svg class="absolute top-24 left-1/2 -translate-x-1/2 w-48 h-48 opacity-10 text-pink-500 fill-current animate-pulse-slow" viewBox="0 0 100 100">
+          <path d="M 50 15 C 35 -10, 0 0, 0 35 C 0 60, 25 80, 50 95 C 75 80, 100 60, 100 35 C 100 0, 65 -10, 50 15 Z" />
+        </svg>
+      </div>
+    }
+
+
+    <!-- CHARACTERS STAGE COMPOSITION CONTAINER -->
+    <div class="absolute inset-x-0 bottom-[120px] h-[52%] flex items-center justify-center z-10 character-stage-zoom">
+
+      <!-- SWING DATE DECK (Chapter 3: "Pure Reassurance" - index 2 specific) -->
+      @if (currentSceneIndex() === 2) {
+        <div class="absolute inset-x-12 bottom-[8%] h-[80%] origin-top animate-swing z-0 flex flex-col items-center">
+          <!-- Wooden seat and ropes -->
+          <svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <line x1="30" y1="0" x2="55" y2="155" stroke="#451a03" stroke-width="2.5" />
+            <line x1="270" y1="0" x2="245" y2="155" stroke="#451a03" stroke-width="2.5" />
+            <path d="M 30 0 Q 38 40, 42 80 T 55 155" fill="none" stroke="#059669" stroke-width="2.5" />
+            <path d="M 270 0 Q 262 40, 258 80 T 245 155" fill="none" stroke="#059669" stroke-width="2.5" />
+            <circle cx="38" cy="45" r="4.5" fill="#f472b6" />
+            <circle cx="260" cy="65" r="4.5" fill="#f472b6" />
+            <circle cx="45" cy="105" r="4.5" fill="#c084fc" />
+            <circle cx="250" cy="115" r="4.5" fill="#fbcfe8" />
+            <rect x="35" y="152" width="230" height="12" rx="4" fill="#78350f" stroke="#451a03" stroke-width="2" />
+          </svg>
+
+          <!-- Characters sitting snugly together on the swing -->
+          <div class="absolute inset-x-0 bottom-5 flex justify-center gap-10 pointer-events-none scale-90">
+            <div class="relative w-28 h-32 transition-all duration-700 ease-out"
+                 [style.transform]="'rotate(' + boyRotation() + 'deg)'">
+              <div class="w-full h-full animate-breathing flex flex-col justify-end relative">
+                <ng-container *ngTemplateOutlet="chibiBoySVG"></ng-container>
+              </div>
+            </div>
+            <div class="relative w-28 h-32 transition-all duration-700 ease-out"
+                 [style.transform]="'rotate(' + girlRotation() + 'deg)'">
+              <div class="w-full h-full animate-breathing [animation-delay:0.3s] flex flex-col justify-end relative">
+                <ng-container *ngTemplateOutlet="chibiGirlSVG"></ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <!-- STANDARD FLOOR LAYOUT FOR ALL OTHER SCENES -->
+        <div class="relative w-full h-full flex items-end justify-center pb-6">
+          
+          <!-- Checked Picnic Blanket (Scene 7: Under the Moonlight, index 6 specific) -->
+          @if (currentSceneIndex() === 6) {
+            <div class="absolute bottom-1 w-[85%] h-7 bg-red-400 border-2 border-red-500 rounded-full shadow-md z-0 flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full bg-[radial-gradient(#ffffff_20%,transparent_20%)] [background-size:8px_8px] opacity-35"></div>
+            </div>
+          }
+
+          <!-- Umbrella Canopy (Scene 2: The Warm Return, index 1 specific) -->
+          @if (currentSceneIndex() === 1 && boyArm() === 'umbrella') {
+            <div class="absolute z-20 left-[23%] bottom-[53%] w-48 h-36 pointer-events-none drop-shadow-lg">
+              <svg viewBox="0 0 100 80" class="w-full h-full">
+                <path d="M 50 78 L 50 15" stroke="#334155" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                <path d="M 50 78 C 50 83, 43 83, 43 78" stroke="#334155" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                <path d="M 10 42 C 10 15, 90 15, 90 42 C 78 38, 62 38, 50 42 C 38 38, 22 38, 10 42 Z" fill="#facc15" stroke="#c29104" stroke-width="2" />
+                <circle cx="50" cy="14" r="3.5" fill="#e11d48" />
+              </svg>
+            </div>
+          }
+
+          <!-- ADORABLE CHIBI BOY CONTAINER -->
+          <div 
+            [style.left]="'calc(50% + ' + boyOffset() + 'px)'"
+            [style.transform]="'translateX(-50%) rotate(' + boyRotation() + 'deg)'"
+            class="absolute bottom-2 w-28 h-36 transition-all duration-700 ease-out z-20 flex flex-col justify-end">
+            
+            <div class="w-full h-full animate-breathing flex flex-col justify-end relative">
+              <!-- Boy Dialogue Bubble -->
+              @if (showBoyBubble()) {
+                <div class="absolute -top-16 left-1/2 -translate-x-1/2 bg-white text-slate-900 border-2 border-pink-400 shadow-[3px_3px_0px_rgba(244,63,94,1)] rounded-2xl px-3 py-1.5 text-[9px] md:text-xs font-extrabold whitespace-nowrap z-30 animate-bounce">
+                  {{ boyBubbleText() }}
+                  <div class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r-2 border-b-2 border-pink-400 rotate-45"></div>
+                </div>
+              }
+
+              <ng-container *ngTemplateOutlet="chibiBoySVG"></ng-container>
+            </div>
+          </div>
+
+          <!-- ADORABLE CHIBI GIRL CONTAINER -->
+          <div 
+            [style.left]="'calc(50% + ' + girlOffset() + 'px)'"
+            [style.transform]="'translateX(-50%) rotate(' + girlRotation() + 'deg)'"
+            class="absolute bottom-2 w-28 h-36 transition-all duration-700 ease-out z-20 flex flex-col justify-end">
+            
+            <div class="w-full h-full animate-breathing [animation-delay:0.35s] flex flex-col justify-end relative">
+              <!-- Girl Dialogue Bubble -->
+              @if (showGirlBubble()) {
+                <div class="absolute -top-16 left-1/2 -translate-x-1/2 bg-white text-slate-900 border-2 border-pink-400 shadow-[3px_3px_0px_rgba(244,63,94,1)] rounded-2xl px-3 py-1.5 text-[9px] md:text-xs font-extrabold whitespace-nowrap z-30 animate-bounce">
+                  {{ girlBubbleText() }}
+                  <div class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r-2 border-b-2 border-pink-400 rotate-45"></div>
+                </div>
+              }
+
+              <ng-container *ngTemplateOutlet="chibiGirlSVG"></ng-container>
+            </div>
+          </div>
+
+        </div>
+      }
+
+    </div> <!-- Close character-stage-zoom container -->
+    </div> <!-- Close 3D BOOK PAGE CONTENT WRAPPER -->
+
+    <!-- COMIC BOUNCY SOUND EFFECT POP OVERLAY -->
+    @if (showComicFX()) {
+      <div 
+        [style.left]="comicFXPos().x + '%'"
+        [style.top]="comicFXPos().y + '%'"
+        class="absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none select-none font-display font-black text-xl md:text-2xl tracking-wider text-pink-500 bg-white border-4 border-slate-900 px-4.5 py-1.5 rounded-2xl shadow-[4px_4px_0px_#e11d48] animate-comic-pop flex items-center gap-2">
+        <span class="drop-shadow-sm text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500">
+          {{ comicSoundFX() }}
+        </span>
+      </div>
+    }
+
+    <!-- TRANSITION OVERLAYS -->
+    @if (isTransitioning()) {
+      <div class="absolute inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden">
+        
+        <!-- Cloud Wipe -->
+        @if (transitionType() === 'cloud-wipe') {
+          <div class="w-full h-full bg-gradient-to-r from-sky-200 via-white to-sky-100 transition-all animate-[cloudWipe_0.9s_ease-in-out_forwards] flex flex-col justify-center items-center">
+            <mat-icon class="text-sky-300 scale-[3] animate-pulse">cloud</mat-icon>
+          </div>
+        }
+
+        <!-- Heart Burst -->
+        @if (transitionType() === 'heart-burst') {
+          <div class="w-full h-full bg-pink-100 flex items-center justify-center animate-[heartBurstBg_0.9s_ease-in-out_forwards]">
+            <svg viewBox="0 0 100 100" class="w-48 h-48 text-pink-500 fill-current animate-[heartBurstIcon_0.9s_cubic-bezier(0.175,0.885,0.32,1.275)_forwards]">
+              <path d="M 50 15 C 35 -10, 0 0, 0 35 C 0 60, 25 80, 50 95 C 75 80, 100 60, 100 35 C 100 0, 65 -10, 50 15 Z" />
+            </svg>
+          </div>
+        }
+
+        <!-- Sparkle Dissolve -->
+        @if (transitionType() === 'sparkle') {
+          <div class="w-full h-full bg-gradient-to-b from-amber-100/90 via-white/95 to-yellow-150/90 animate-[sparkleDissolve_0.9s_ease-in-out_forwards] flex flex-wrap gap-6 p-8 items-center justify-center">
+            @for (i of [1,2,3,4,5,6,7,8,9,10,11,12]; track $index) {
+              <mat-icon class="text-amber-400 scale-150 animate-spin" [style.animation-duration]="$index * 0.4 + 's'">star</mat-icon>
+            }
+          </div>
+        }
+
+        <!-- Petal Transition -->
+        @if (transitionType() === 'petal') {
+          <div class="w-full h-full bg-pink-50 animate-[petalWipe_0.9s_ease-in-out_forwards] flex flex-col justify-center items-center">
+            <div class="text-pink-400 text-xs font-bold tracking-widest font-display animate-pulse">🌸 FLUTTERING MOMENT 🌸</div>
+          </div>
+        }
+
+        <!-- Bubble Pop Animation -->
+        @if (transitionType() === 'bubble') {
+          <div class="w-full h-full bg-sky-100/95 animate-[bubbleWipe_0.9s_ease-in-out_forwards] flex items-center justify-center">
+            <div class="relative w-20 h-20 bg-white/40 border-4 border-sky-300 rounded-full animate-ping flex items-center justify-center">
+              <mat-icon class="text-sky-400 scale-110">lens</mat-icon>
+            </div>
+          </div>
+        }
+
+        <!-- Comic Page Flip -->
+        @if (transitionType() === 'page-flip') {
+          <div class="w-full h-full bg-transparent flex items-center justify-center pointer-events-none">
+            <div class="text-pink-500 bg-white/95 border-2 border-pink-400 px-4.5 py-2 rounded-2xl shadow-lg text-[10px] font-black tracking-widest font-display uppercase italic animate-bounce z-50">Next Chapter...</div>
+          </div>
+        }
+
+      </div>
+    }
+
+    <!-- SPEECH/NARRATIVE BAR AT BOTTOM OF STAGE (PREMIUM GLASSMORPHISM) -->
+    <div 
+      [style.opacity]="showNarrationText() ? '1' : '0'"
+      class="absolute bottom-4 inset-x-4 bg-slate-950/65 backdrop-blur-md border border-white/10 rounded-2xl p-4 z-30 pointer-events-none transition-all duration-700 ease-out shadow-[0_12px_40px_rgba(0,0,0,0.65)] flex flex-col gap-1">
+      <h3 class="text-rose-300 font-extrabold text-[11px] md:text-xs font-display flex items-center gap-1.5 uppercase tracking-wider">
+        <mat-icon class="scale-75 text-pink-400">book</mat-icon>
+        {{ activeScene().subtitle }} : {{ activeScene().title }}
+      </h3>
+      <p class="text-slate-100 text-[10px] md:text-[11px] leading-relaxed font-sans font-semibold min-h-[2.5rem]">
+        {{ typedNarration() }}<span class="inline-block w-1 h-3.5 bg-pink-400 ml-0.5 align-middle animate-pulse"></span>
+      </p>
+    </div>
+
+  </main>
+
+  <!-- CINEMATIC STAGE INTERACTION HUD -->
+  <section class="w-full max-w-xl flex flex-col gap-2 z-10 mt-2 mb-1 flex-none">
+    
+    <!-- Interaction State Success Chime Message -->
+    @if (interactionState() === 'success') {
+      <div class="bg-emerald-950/50 border-2 border-emerald-500/30 text-emerald-300 rounded-xl p-2.5 text-center text-[10px] md:text-xs font-bold animate-pulse shadow-lg flex items-center justify-center gap-1.5">
+        <mat-icon class="text-emerald-400 scale-75">check_circle</mat-icon>
+        <span>{{ activeScene().interactiveSuccessMessage }}</span>
+      </div>
+    } @else if (interactionState() === 'questioning') {
+      <div class="bg-rose-950/50 border-2 border-pink-500/30 text-pink-300 rounded-xl p-2.5 text-center text-[10px] md:text-xs font-bold animate-bounce shadow-lg flex items-center justify-center gap-1.5">
+        <mat-icon class="text-pink-400 scale-75 animate-ping">favorite</mat-icon>
+        <span>Wow, she is blushing... Give her a sweet response! 👉👈</span>
+      </div>
+    } @else {
+      <div class="text-[9px] md:text-xs text-slate-400 text-center font-semibold italic">
+        "Love grows through kindness, patience, laughter, and every little moment together."
+      </div>
+    }
+
+    <!-- PRIMARY ACTION PANEL -->
+    <div class="flex items-center gap-2">
+      <!-- Play/Interaction Core Button -->
+      <button 
+        (click)="triggerInteraction()"
+        [disabled]="interactionState() === 'kissing' || interactionState() === 'success'"
+        [class]="'flex-1 font-display font-extrabold text-xs md:text-sm py-3 px-5 rounded-xl shadow-lg border-2 border-slate-950 transition-all duration-300 flex items-center justify-center gap-2 ' + 
+                 (interactionState() === 'kissing' ? 'bg-pink-950/40 border-pink-500/10 text-pink-400 cursor-not-allowed' :
+                  interactionState() === 'success' ? 'bg-emerald-600/30 border-emerald-500/30 text-emerald-300 cursor-default shadow-none' : 
+                  'bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 active:scale-95 text-white active:shadow-inner')">
+        <mat-icon class="scale-90 animate-pulse">favorite</mat-icon>
+        <span>{{ interactionState() === 'success' ? 'Moment Unlocked' : activeScene().interactiveAction }}</span>
+      </button>
+
+      <!-- Autoplay toggle -->
+      <button 
+        (click)="toggleAutoPlay()"
+        [class]="'px-3.5 py-3 rounded-xl border-2 border-slate-950 transition-all duration-300 flex items-center justify-center gap-1 text-xs font-extrabold ' + 
+                 (isAutoPlaying() ? 'bg-rose-600/30 border-rose-500 text-rose-300 animate-pulse' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10')">
+        <mat-icon class="scale-90">{{ isAutoPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+        <span class="hidden sm:inline">Autoplay</span>
+      </button>
+    </div>
+
+    <!-- CONTROLS & UTILITIES ROW -->
+    <div class="flex items-center justify-between mt-0.5 px-0.5">
+      <!-- Back / Next Scene Arrows -->
+      <div class="flex items-center gap-1.5">
+        <button 
+          (click)="prevScene()"
+          [disabled]="currentSceneIndex() === 0"
+          class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center text-slate-350">
+          <mat-icon class="scale-90">chevron_left</mat-icon>
+        </button>
+        <span class="text-[10px] font-bold text-slate-400 font-mono tracking-wider bg-white/5 px-2.5 py-1 rounded-md border border-white/5">
+          {{ currentSceneIndex() + 1 }} / {{ scenes.length }}
+        </span>
+        <button 
+          (click)="nextScene()"
+          [disabled]="currentSceneIndex() === scenes.length - 1"
+          class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center text-slate-350">
+          <mat-icon class="scale-90">chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <!-- Music and Synth Equalizer widget -->
+      <div class="flex items-center gap-2">
+        @if (isMusicEnabled()) {
+          <div class="flex items-end gap-[2px] h-3 w-5 pointer-events-none mb-0.5">
+            <span class="w-[2.5px] bg-pink-400 rounded-full animate-bounce h-1.5" style="animation-duration: 0.6s;"></span>
+            <span class="w-[2.5px] bg-pink-300 rounded-full animate-bounce h-3" style="animation-duration: 0.4s;"></span>
+            <span class="w-[2.5px] bg-rose-400 rounded-full animate-bounce h-1" style="animation-duration: 0.8s;"></span>
+            <span class="w-[2.5px] bg-rose-300 rounded-full animate-bounce h-2" style="animation-duration: 0.5s;"></span>
+          </div>
+        }
+        <button 
+          (click)="toggleMusic()"
+          [class]="'px-3.5 py-1.5 rounded-lg border transition-all text-[10px] font-extrabold font-display flex items-center gap-1 ' + 
+                   (isMusicEnabled() ? 'bg-pink-600/20 border-pink-500/30 text-pink-300 shadow-inner' : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10')">
+          <mat-icon class="scale-75">{{ isMusicEnabled() ? 'volume_up' : 'volume_off' }}</mat-icon>
+          <span>Music {{ isMusicEnabled() ? 'On' : 'Off' }}</span>
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<!-- SVG CHARACTER VECTOR TEMPLATES -->
+
+<!-- ADORABLE CHIBI BOY VECTOR TEMPLATE -->
+<ng-template #chibiBoySVG>
+  <svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-md select-none pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Character base shadow -->
+    <ellipse cx="50" cy="114" rx="20" ry="4" fill="rgba(0,0,0,0.18)" />
+
+    <!-- Cute oversized mint-green hoodie body -->
+    <rect x="30" y="70" width="40" height="34" rx="12" fill="#2dd4bf" stroke="#115e59" stroke-width="2" />
+    
+    <!-- Cozy big front pocket of the hoodie -->
+    <rect x="40" y="86" width="20" height="12" rx="4" fill="#0f766e" stroke="#115e59" stroke-width="1.5" />
+    
+    <!-- White shirt collar accent peaking out -->
+    <path d="M 44 70 L 50 77 L 56 70 Z" fill="#ffffff" stroke="#115e59" stroke-width="1.5" />
+
+    <!-- Cute sneakers and legs -->
+    <rect x="36" y="103" width="10" height="10" rx="3" fill="#111827" />
+    <rect x="54" y="103" width="10" height="10" rx="3" fill="#111827" />
+    <!-- White toe caps of the sneakers -->
+    <path d="M 36 109 C 36 109, 39 113, 46 113 L 46 109 Z" fill="#ffffff" stroke="#111827" stroke-width="1" />
+    <path d="M 54 109 C 54 109, 57 113, 64 113 L 64 109 Z" fill="#ffffff" stroke="#111827" stroke-width="1" />
+    <!-- Yellow highlights on sneakers -->
+    <circle cx="41" cy="107" r="1.5" fill="#facc15" />
+    <circle cx="59" cy="107" r="1.5" fill="#facc15" />
+
+    <!-- LEFT / RIGHT ARM POSES FOR BOY -->
+    
+    <!-- Default Arms Down -->
+    @if (boyArm() === 'down') {
+      <rect x="22" y="72" width="10" height="22" rx="5" fill="#2dd4bf" stroke="#115e59" stroke-width="1.5" />
+      <rect x="68" y="72" width="10" height="22" rx="5" fill="#2dd4bf" stroke="#115e59" stroke-width="1.5" />
+      <circle cx="27" cy="94" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+      <circle cx="73" cy="94" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+    }
+
+    <!-- Ask Pose (reaching hand holding bubble tea or out timidly) -->
+    @if (boyArm() === 'ask') {
+      <rect x="22" y="72" width="9" height="20" rx="4" fill="#2dd4bf" stroke="#115e59" stroke-width="1.5" />
+      <circle cx="26" cy="92" r="4.5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+      <!-- Reaching right arm carrying bubble tea cup -->
+      <path d="M 68 74 Q 82 74, 82 86" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" fill="none" />
+      <!-- Bubble tea cup -->
+      <rect x="76" y="80" width="10" height="14" rx="2" fill="#fdba74" stroke="#7c2d12" stroke-width="1" />
+      <line x1="81" y1="76" x2="81" y2="92" stroke="#ef4444" stroke-width="2" /> <!-- straw -->
+      <circle cx="81" cy="92" r="4" fill="#ffe0bd" />
+    }
+
+    <!-- Hold Hands Pose -->
+    @if (boyArm() === 'hold-hand') {
+      <rect x="22" y="72" width="10" height="22" rx="5" fill="#2dd4bf" stroke="#115e59" stroke-width="1.5" />
+      <circle cx="27" cy="94" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+      <!-- Reaching right arm towards girl -->
+      <path d="M 68 74 Q 86 74, 88 82" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" fill="none" />
+      <circle cx="88" cy="82" r="5" fill="#ffe0bd" stroke="#e0bca3" stroke-width="0.5" />
+    }
+
+    <!-- Umbrella hold pose -->
+    @if (boyArm() === 'umbrella') {
+      <rect x="22" y="72" width="10" height="22" rx="5" fill="#2dd4bf" stroke="#115e59" stroke-width="1.5" />
+      <circle cx="27" cy="94" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+      <!-- Left arm holding rod overhead -->
+      <path d="M 68 74 Q 82 62, 74 52" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" fill="none" />
+      <circle cx="74" cy="52" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+    }
+
+    <!-- Cozy Warm Hug pose -->
+    @if (boyArm() === 'hug') {
+      <path d="M 26 74 Q 45 74, 48 84" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round" fill="none" />
+      <path d="M 74 74 Q 55 74, 52 84" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round" fill="none" />
+      <circle cx="48" cy="84" r="4.5" fill="#ffe0bd" />
+      <circle cx="52" cy="84" r="4.5" fill="#ffe0bd" />
+    }
+
+    <!-- Swing holding pose -->
+    @if (boyArm() === 'hold-swing') {
+      <path d="M 26 72 Q 10 74, 15 90" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" fill="none" stroke-linejoin="round" />
+      <path d="M 74 72 Q 88 82, 82 95" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" fill="none" stroke-linejoin="round" />
+      <circle cx="15" cy="90" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+      <circle cx="82" cy="95" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+    }
+
+    <!-- Dancing Pose -->
+    @if (boyArm() === 'dance') {
+      <path d="M 26 72 Q 14 60, 18 50" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" fill="none" />
+      <path d="M 74 72 Q 86 60, 82 50" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" fill="none" />
+      <circle cx="18" cy="50" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+      <circle cx="82" cy="50" r="5" fill="#ffe0bd" stroke="#115e59" stroke-width="1.5" />
+    }
+
+    <!-- Big Adorable Chibi Head -->
+    <circle cx="50" cy="45" r="28" fill="#ffe0bd" stroke="#111827" stroke-width="2" />
+
+    <!-- Cute Messy Pitch Black Hair Outline & Depth -->
+    <path d="M 18 42 Q 25 10, 50 10 Q 75 10, 82 42" fill="#111827" />
+    <!-- Fringe hair strands with messy bangs -->
+    <path d="M 17 42 L 23 34 L 28 41 L 34 31 L 40 43 L 49 28 L 54 43 L 61 31 L 67 43 L 74 34 L 83 42 Z" fill="#111827" />
+    <!-- Rear messy curls peaking out -->
+    <path d="M 16 42 Q 8 48, 16 58 Q 20 45, 16 42" fill="#1f2937" />
+    <path d="M 84 42 Q 92 48, 84 58 Q 80 45, 84 42" fill="#1f2937" />
+
+    <!-- BOY FACIAL FEATURES GROUP (Shifts right when interacting/kissing/hugging to face the girl 3/4) -->
+    <g [style.transform]="(interactionState() === 'kissing' || interactionState() === 'success' || boyArm() === 'hug') ? 'translateX(10px)' : 'none'" class="transition-transform duration-700 ease-out origin-center">
+      <!-- Blushing Cheeks -->
+      <circle cx="31" cy="52" r="5.5" fill="#f43f5e" [style.opacity]="(boyExpression() === 'blush' || boyExpression() === 'shy' || boyExpression() === 'kiss') ? 0.8 : 0.2" />
+      <circle cx="69" cy="52" r="5.5" fill="#f43f5e" [style.opacity]="(boyExpression() === 'blush' || boyExpression() === 'shy' || boyExpression() === 'kiss') ? 0.8 : 0.2" />
+
+      <!-- EXPRESSIVE EYE SYSTEM (With blink override) -->
+      @if (isBlinking()) {
+        <path d="M 28 45 Q 34 43, 40 45" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 60 45 Q 66 43, 72 45" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+      } @else {
+        <!-- Standard big happy sparkling eyes -->
+        @if (boyExpression() === 'idle' || boyExpression() === 'smile') {
+          <circle cx="34" cy="44" r="5" fill="#111827" />
+          <circle cx="66" cy="44" r="5" fill="#111827" />
+          <!-- Triple White sparkles inside eyes for anime feel -->
+          <circle cx="35.5" cy="42" r="1.8" fill="#ffffff" />
+          <circle cx="32.5" cy="46" r="1" fill="#ffffff" />
+          <circle cx="67.5" cy="42" r="1.8" fill="#ffffff" />
+          <circle cx="64.5" cy="46" r="1" fill="#ffffff" />
+        }
+
+        <!-- Shy look down eyes -->
+        @if (boyExpression() === 'shy' || boyExpression() === 'blush') {
+          <ellipse cx="34" cy="46" r="4.5" ry="3" fill="#111827" />
+          <ellipse cx="66" cy="46" r="4.5" ry="3" fill="#111827" />
+          <circle cx="35" cy="45" r="1.5" fill="#ffffff" />
+          <circle cx="67" cy="45" r="1.5" fill="#ffffff" />
+        }
+
+        <!-- Closed/Kissing sweet eyes -->
+        @if (boyExpression() === 'closed' || boyExpression() === 'kiss') {
+          <path d="M 28 46 Q 34 38, 40 46" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M 60 46 Q 66 38, 72 46" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+        }
+
+        <!-- Laughing spark eyes -->
+        @if (boyExpression() === 'laugh') {
+          <path d="M 28 44 L 34 49 L 40 44" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M 60 44 L 66 49 L 72 44" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+        }
+      }
+
+      <!-- EXPRESSIVE MOUTH SYSTEM -->
+      @if (boyExpression() === 'idle') {
+        <path d="M 47 54 Q 50 56, 53 54" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" />
+      }
+      @if (boyExpression() === 'smile' || boyExpression() === 'shy' || boyExpression() === 'blush') {
+        <path d="M 45 53 Q 50 58, 55 53" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+      }
+      @if (boyExpression() === 'kiss') {
+        <!-- Kissing puckered red lips -->
+        <circle cx="50" cy="54" r="3" fill="#fda4af" stroke="#e11d48" stroke-width="2" />
+      }
+      @if (boyExpression() === 'laugh') {
+        <!-- Big open laughing mouth -->
+        <path d="M 44 52 Q 50 62, 56 52 Z" fill="#e11d48" stroke="#9f1239" stroke-width="1" />
+      }
+    </g>
+  </svg>
+</ng-template>
+
+<!-- ADORABLE CHIBI GIRL VECTOR TEMPLATE -->
+<ng-template #chibiGirlSVG>
+  <svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-md select-none pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Character base shadow -->
+    <ellipse cx="50" cy="114" rx="20" ry="4" fill="rgba(0,0,0,0.18)" />
+
+    <!-- Cute lavender-pink pleated skirt -->
+    <path d="M 32 94 L 68 94 L 74 104 L 26 104 Z" fill="#8b5cf6" stroke="#5c10e6" stroke-width="1.5" stroke-linejoin="round" />
+    <!-- Pleated vertical stripes on skirt -->
+    <line x1="38" y1="94" x2="36" y2="104" stroke="#5c10e6" stroke-width="1.5" />
+    <line x1="45" y1="94" x2="45" y2="104" stroke="#5c10e6" stroke-width="1.5" />
+    <line x1="55" y1="94" x2="55" y2="104" stroke="#5c10e6" stroke-width="1.5" />
+    <line x1="62" y1="94" x2="64" y2="104" stroke="#5c10e6" stroke-width="1.5" />
+
+    <!-- Cozy, oversized soft-pink sweater torso overlay -->
+    <rect x="28" y="70" width="44" height="26" rx="10" fill="#fbcfe8" stroke="#db2777" stroke-width="2" />
+    <!-- Cute sweater pattern stitching -->
+    <line x1="50" y1="72" x2="50" y2="92" stroke="#db2777" stroke-width="1.5" stroke-dasharray="2 3" />
+    <line x1="42" y1="74" x2="42" y2="90" stroke="#db2777" stroke-width="1" stroke-dasharray="2 3" />
+    <line x1="58" y1="74" x2="58" y2="90" stroke="#db2777" stroke-width="1" stroke-dasharray="2 3" />
+
+    <!-- Cute Red Mary Jane shoes & socks -->
+    <rect x="36" y="104" width="10" height="9" rx="3.5" fill="#e11d48" stroke="#111827" stroke-width="1" />
+    <rect x="54" y="104" width="10" height="9" rx="3.5" fill="#e11d48" stroke="#111827" stroke-width="1" />
+    <!-- Shoe straps -->
+    <line x1="36" y1="107" x2="46" y2="107" stroke="#111827" stroke-width="1.5" />
+    <line x1="54" y1="107" x2="64" y2="107" stroke="#111827" stroke-width="1.5" />
+    <path d="M 36 110 L 46 110 L 46 113 L 36 113 Z" fill="#ffffff" />
+    <path d="M 54 110 L 64 110 L 64 113 L 54 113 Z" fill="#ffffff" />
+
+    <!-- LEFT / RIGHT ARM POSES FOR GIRL -->
+    
+    <!-- Default Arms Down (Moe oversized sweater sleeves covering hands) -->
+    @if (girlArm() === 'down') {
+      <rect x="20" y="72" width="10" height="22" rx="5" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5" />
+      <rect x="70" y="72" width="10" height="22" rx="5" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5" />
+      <!-- Tiny fingers peaking out -->
+      <circle cx="25" cy="94" r="3.5" fill="#ffe0bd" />
+      <circle cx="75" cy="94" r="3.5" fill="#ffe0bd" />
+    }
+
+    <!-- Shy Arm Tuck (hands tucked nervously inward) -->
+    @if (girlArm() === 'shy') {
+      <path d="M 24 72 Q 38 82, 36 90" stroke="#fbcfe8" stroke-width="10" stroke-linecap="round" fill="none" />
+      <path d="M 76 72 Q 62 82, 64 90" stroke="#fbcfe8" stroke-width="10" stroke-linecap="round" fill="none" />
+      <circle cx="36" cy="90" r="4" fill="#ffe0bd" stroke="#db2777" stroke-width="1" />
+      <circle cx="64" cy="90" r="4" fill="#ffe0bd" stroke="#db2777" stroke-width="1" />
+    }
+
+    <!-- Hold Hands Pose (reaching out) -->
+    @if (girlArm() === 'hold-hand') {
+      <!-- Left arm reaching toward boy -->
+      <path d="M 30 74 Q 12 74, 10 82" stroke="#fbcfe8" stroke-width="10" stroke-linecap="round" fill="none" />
+      <circle cx="10" cy="82" r="4.5" fill="#ffe0bd" stroke="#db2777" stroke-width="1" />
+      <!-- Right standard cozy sleeve -->
+      <rect x="70" y="72" width="10" height="22" rx="5" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5" />
+      <circle cx="75" cy="94" r="3.5" fill="#ffe0bd" />
+    }
+
+    <!-- Cozy Warm Hug pose -->
+    @if (girlArm() === 'hug') {
+      <path d="M 26 74 Q 45 74, 48 84" stroke="#fbcfe8" stroke-width="11" stroke-linecap="round" fill="none" />
+      <path d="M 74 74 Q 55 74, 52 84" stroke="#fbcfe8" stroke-width="11" stroke-linecap="round" fill="none" />
+      <circle cx="48" cy="84" r="4.5" fill="#ffe0bd" />
+      <circle cx="52" cy="84" r="4.5" fill="#ffe0bd" />
+    }
+
+    <!-- Swing holding pose (clinging to ropes) -->
+    @if (girlArm() === 'hold-swing') {
+      <path d="M 26 72 Q 10 82, 14 95" stroke="#fbcfe8" stroke-width="10" stroke-linecap="round" fill="none" />
+      <path d="M 74 72 Q 90 74, 85 90" stroke="#fbcfe8" stroke-width="10" stroke-linecap="round" fill="none" />
+      <circle cx="14" cy="95" r="5" fill="#ffe0bd" stroke="#db2777" stroke-width="1" />
+      <circle cx="85" cy="90" r="5" fill="#ffe0bd" stroke="#db2777" stroke-width="1" />
+    }
+
+    <!-- Dancing Pose -->
+    @if (girlArm() === 'dance') {
+      <path d="M 26 72 Q 14 60, 18 50" stroke="#fbcfe8" stroke-width="10" stroke-linecap="round" fill="none" />
+      <path d="M 74 72 Q 86 60, 82 50" stroke="#fbcfe8" stroke-width="10" stroke-linecap="round" fill="none" />
+      <circle cx="18" cy="50" r="5" fill="#ffe0bd" stroke="#db2777" stroke-width="1" />
+      <circle cx="82" cy="50" r="5" fill="#ffe0bd" stroke="#db2777" stroke-width="1" />
+    }
+
+    <!-- Big Adorable Chibi Head -->
+    <circle cx="50" cy="45" r="28" fill="#ffe0bd" stroke="#111827" stroke-width="2" />
+
+    <!-- Long Soft Black Hair cascading behind shoulders -->
+    <path d="M 12 45 C 8 70, 22 92, 22 92 C 22 92, 24 70, 24 50 Z" fill="#111827" />
+    <path d="M 88 45 C 92 70, 78 92, 78 92 C 78 92, 76 70, 76 50 Z" fill="#111827" />
+
+    <!-- Hair top cap & fringe bangs (pitch black) -->
+    <path d="M 18 42 Q 25 10, 50 10 Q 75 10, 82 42" fill="#111827" />
+    <path d="M 17 42 L 22 33 L 27 40 L 32 31 L 38 41 L 46 27 L 52 41 L 59 31 L 65 41 L 72 33 L 83 42 Z" fill="#111827" />
+    
+    <!-- Twin high locks tied with red bows -->
+    <path d="M 19 32 Q 4 22, 5 45 Q 15 48, 19 36 Z" fill="#1f2937" />
+    <path d="M 81 32 Q 96 22, 95 45 Q 85 48, 81 36 Z" fill="#1f2937" />
+    <!-- Pretty Red bows for her hair -->
+    <circle cx="17" cy="29" r="4.5" fill="#e11d48" stroke="#111827" stroke-width="1" />
+    <circle cx="83" cy="29" r="4.5" fill="#e11d48" stroke="#111827" stroke-width="1" />
+
+    <!-- GIRL FACIAL FEATURES GROUP (Shifts left when interacting/kissing/hugging to face the boy 3/4) -->
+    <g [style.transform]="(interactionState() === 'kissing' || interactionState() === 'success' || girlArm() === 'hug') ? 'translateX(-10px)' : 'none'" class="transition-transform duration-700 ease-out origin-center">
+      <!-- Pink Blushing Cheeks -->
+      <circle cx="31" cy="52" r="5.5" fill="#f43f5e" [style.opacity]="(girlExpression() === 'blush' || girlExpression() === 'shy' || girlExpression() === 'kiss') ? 0.85 : 0.25" />
+      <circle cx="69" cy="52" r="5.5" fill="#f43f5e" [style.opacity]="(girlExpression() === 'blush' || girlExpression() === 'shy' || girlExpression() === 'kiss') ? 0.85 : 0.25" />
+
+      <!-- EXPRESSIVE EYE SYSTEM WITH LASHES (With blink override) -->
+      @if (isBlinking()) {
+        <path d="M 28 45 Q 34 43, 40 45" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 60 45 Q 66 43, 72 45" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+      } @else {
+        <!-- Standard big happy anime eyes with eyelashes -->
+        @if (girlExpression() === 'idle' || girlExpression() === 'smile') {
+          <circle cx="34" cy="44" r="5" fill="#111827" />
+          <circle cx="66" cy="44" r="5" fill="#111827" />
+          <!-- Sweet anime eyelashes -->
+          <path d="M 27 40 C 30 37, 35 37, 39 40" fill="none" stroke="#111827" stroke-width="2" />
+          <path d="M 61 40 C 65 37, 69 37, 73 40" fill="none" stroke="#111827" stroke-width="2" />
+          <!-- Triple white sparkles inside eyes -->
+          <circle cx="35.5" cy="42" r="1.8" fill="#ffffff" />
+          <circle cx="32.5" cy="46" r="1" fill="#ffffff" />
+          <circle cx="67.5" cy="42" r="1.8" fill="#ffffff" />
+          <circle cx="64.5" cy="46" r="1" fill="#ffffff" />
+        }
+
+        <!-- Shy girl eyes -->
+        @if (girlExpression() === 'shy' || girlExpression() === 'blush') {
+          <ellipse cx="34" cy="46" r="4.5" ry="3" fill="#111827" />
+          <ellipse cx="66" cy="46" r="4.5" ry="3" fill="#111827" />
+          <path d="M 27 41 C 30 38, 35 38, 39 41" fill="none" stroke="#111827" stroke-width="1.5" />
+          <path d="M 61 41 C 65 38, 69 38, 73 41" fill="none" stroke="#111827" stroke-width="1.5" />
+          <circle cx="35" cy="45" r="1.5" fill="#ffffff" />
+          <circle cx="67" cy="45" r="1.5" fill="#ffffff" />
+        }
+
+        <!-- Closed/Kissing sweet eyes -->
+        @if (girlExpression() === 'closed' || girlExpression() === 'kiss') {
+          <path d="M 28 46 Q 34 38, 40 46" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M 60 46 Q 66 38, 72 46" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+        }
+
+        <!-- Laughing spark eyes -->
+        @if (girlExpression() === 'laugh') {
+          <path d="M 28 44 L 34 49 L 40 44" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M 60 44 L 66 49 L 72 44" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round" />
+        }
+      }
+
+      <!-- EXPRESSIVE MOUTH SYSTEM -->
+      @if (girlExpression() === 'idle') {
+        <path d="M 47 54 Q 50 56, 53 54" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" />
+      }
+      @if (girlExpression() === 'smile' || girlExpression() === 'shy' || girlExpression() === 'blush') {
+        <path d="M 45 53 Q 50 58, 55 53" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+      }
+      @if (girlExpression() === 'kiss') {
+        <!-- Puckered red kissy mouth -->
+        <circle cx="50" cy="54" r="3" fill="#fda4af" stroke="#e11d48" stroke-width="2" />
+      }
+      @if (girlExpression() === 'laugh') {
+        <path d="M 44 52 Q 50 62, 56 52 Z" fill="#e11d48" stroke="#9f1239" stroke-width="1" />
+      }
+    </g>
+  </svg>
+</ng-template>
